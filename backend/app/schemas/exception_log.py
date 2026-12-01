@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from app.core.request_context import SYSTEM_ACTOR
 from app.schemas.base import CreateSchema, ResponseSchema
@@ -55,3 +55,11 @@ class ExceptionLogResponse(ResponseSchema):
     environment: str | None
     hostname: str | None
     process_id: int | None
+
+
+class ExceptionLogSummary(BaseModel):
+    """Counts across all exception logs matching a search."""
+
+    server_errors: int = Field(description="Records with status 500 and above")
+    client_errors: int = Field(description="Records with status 400 to 499")
+    distinct_types: int = Field(description="Different exception types")

@@ -26,7 +26,7 @@
         <div class="advanced-filters__section-heading">
           <span>Conditions</span>
           <span class="advanced-filters__count"
-            >{{ conditionsDraft.length }} of {{ MAX_FILTER_CONDITIONS }}</span
+            >{{ conditionsDraft.length }} of {{ maxConditions }}</span
           >
         </div>
 
@@ -87,8 +87,10 @@
                 v-model="condition.value"
                 dense
                 outlined
-                :type="isDateField(condition.field) ? 'date' : 'text'"
-                :label="isDateField(condition.field) ? 'Date' : 'Value'"
+                :type="inputType(condition.field)"
+                :label="inputLabel(condition.field)"
+                :min="fieldFor(condition.field)?.min"
+                :max="fieldFor(condition.field)?.max"
                 maxlength="255"
                 @keyup.enter="apply"
               />
@@ -111,7 +113,7 @@
           icon="add"
           label="Add condition"
           class="advanced-filters__add"
-          :disable="conditionsDraft.length >= MAX_FILTER_CONDITIONS"
+          :disable="conditionsDraft.length >= maxConditions"
           @click="addCondition"
         />
       </div>
@@ -149,6 +151,8 @@ const props = defineProps({
   buildFilters: { type: Function, required: true },
   conditions: { type: Array, default: () => [] },
   appliedCount: { type: Number, default: 0 },
+  // Lower it when the page adds its own filters: the API limit covers both.
+  maxConditions: { type: Number, default: MAX_FILTER_CONDITIONS },
 })
 const emit = defineEmits(['update:modelValue', 'apply'])
 
@@ -182,6 +186,18 @@ function fieldType(fieldName) {
 
 function isDateField(fieldName) {
   return ['date', 'nullable-date'].includes(fieldType(fieldName))
+}
+
+function inputType(fieldName) {
+  if (isDateField(fieldName)) return 'date'
+  return fieldType(fieldName) === 'number' ? 'number' : 'text'
+}
+
+function inputLabel(fieldName) {
+  if (isDateField(fieldName)) return 'Date'
+  if (fieldType(fieldName) === 'number') return 'Number'
+  if (fieldType(fieldName) === 'identifier') return 'ID'
+  return 'Value'
 }
 
 function resetCondition(condition) {
