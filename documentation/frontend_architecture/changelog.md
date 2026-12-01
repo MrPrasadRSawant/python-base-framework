@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01: Exception Analysis filters and totals
+
+- Added advanced filters to Exception Analysis, with `number` and `identifier` (UUID) field types in the shared dialog.
+- Exception metrics now cover all matching records; removed the page-only error-code frequency panel.
+- API: list totals moved to a typed `metadata.summary` (`SummaryListResponse`). It replaces `metadata.average_duration_ms` on `POST /requests/report`.
+- Added `fixedLayout` to `AppTable` and `maxConditions` to `AppAdvancedFiltersDialog`.
+
 ## 2026-11-27: Developer monitoring and permission tools
 
 - Added Exception Analysis with severity filters, error-code frequency, summary metrics, and redacted exception detail linked to its request.

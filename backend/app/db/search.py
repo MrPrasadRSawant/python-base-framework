@@ -20,7 +20,7 @@ class SearchResult:
     offset: int
     has_more: bool
     sort: list[tuple[str, SortDirection]]
-    average_duration_ms: float | None = None
+    summary: Any | None = None  # resource-specific totals, see SummaryListResponse
 
 
 def invalid_search(message: str, loc: list[Any]) -> UnprocessableEntityError:

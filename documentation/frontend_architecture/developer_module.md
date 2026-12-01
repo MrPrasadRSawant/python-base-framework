@@ -9,7 +9,7 @@
 | Request trace drawer | `/developer/requests?requestId={requestId}` | `request_logs:read` | `GET /requests/{requestId}/report`, optionally `GET /exception-logs/{id}` |
 | Permission Management | `/developer/permissions` | `roles:read`; edits also require `roles:manage` | `/roles`, `/permissions`, `/roles/{id}`, `PUT /roles/{id}/permissions` |
 
-Exception metrics and error-code frequency describe the latest result page returned by the API. The exception detail dialog shows the redacted traceback and links to the corresponding request when request-log access is present.
+Exception metrics cover every record matching the current search and filters (`metadata.summary`), not just the visible page. Advanced filters are defined in `filters.js`; the dialog allows 18 conditions because the severity toggle can add two and the API accepts 20. The exception detail dialog shows the redacted traceback and links to the corresponding request when request-log access is present.
 
 Request Lifecycle summarizes the latest request report page. Selecting a row opens a wide right-side trace drawer while preserving the table position and filters. The drawer shows the received time, response status, total duration, nested service calls, and failure context. A service's total duration includes child calls; its own time excludes them. Request and service-call logs are written asynchronously, so the newest request may take about one second to appear. The `requestId` query parameter can open a specific trace directly.
 

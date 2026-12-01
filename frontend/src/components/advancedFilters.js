@@ -11,11 +11,26 @@ const DATE_OPERATORS = [
   { label: 'On or after', value: 'gte' },
   { label: 'On or before', value: 'lte' },
 ]
+const NUMBER_OPERATORS = [
+  { label: 'Is', value: 'eq' },
+  { label: 'Is not', value: 'ne' },
+  { label: 'Greater than', value: 'gt' },
+  { label: 'At least', value: 'gte' },
+  { label: 'Less than', value: 'lt' },
+  { label: 'At most', value: 'lte' },
+]
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+const IDENTIFIER_OPERATORS = [
+  { label: 'Is', value: 'eq' },
+  { label: 'Is not', value: 'ne' },
+]
 
 export function operatorsFor(fieldName, fields) {
   const field = fields.find((item) => item.value === fieldName)
   if (field?.type === 'text') return TEXT_OPERATORS
   if (field?.type === 'boolean') return [{ label: 'Is', value: 'eq' }]
+  if (field?.type === 'number') return NUMBER_OPERATORS
+  if (field?.type === 'identifier') return IDENTIFIER_OPERATORS
   if (field?.type === 'nullable-date') {
     return [
       ...DATE_OPERATORS,
@@ -45,8 +60,12 @@ function localDayStart(value) {
   return date
 }
 
-export function buildSearchFilters(conditions, fields) {
-  if (conditions.length > MAX_FILTER_CONDITIONS) throw new Error('Too many filter conditions.')
+/**
+ * Dialog conditions -> SearchRequest filters. Throws a user-facing Error when one is invalid.
+ * Number fields accept `integer`, `min` and `max`; identifier fields must hold a UUID.
+ */
+export function buildSearchFilters(conditions, fields, maxConditions = MAX_FILTER_CONDITIONS) {
+  if (conditions.length > maxConditions) throw new Error('Too many filter conditions.')
   return conditions.map((condition) => {
     const field = fields.find((item) => item.value === condition.field)
     if (!field) throw new Error('Choose a filter field.')
@@ -70,8 +89,26 @@ export function buildSearchFilters(conditions, fields) {
       return { field: field.value, op: 'gte', value: date.toISOString() }
     }
 
+    if (field.type === 'number') {
+      const text = String(condition.value ?? '').trim()
+      const value = Number(text)
+      if (!text || !Number.isFinite(value)) {
+        throw new Error(`Enter a valid number for ${field.label}.`)
+      }
+      if (field.integer && !Number.isInteger(value)) {
+        throw new Error(`Enter a whole number for ${field.label}.`)
+      }
+      if (value < (field.min ?? -Infinity) || value > (field.max ?? Infinity)) {
+        throw new Error(`${field.label} is out of range.`)
+      }
+      return { field: field.value, op: condition.op, value }
+    }
+
     const value = condition.value?.trim()
     if (!value) throw new Error(`Enter a value for ${field.label}.`)
+    if (field.type === 'identifier' && !UUID_PATTERN.test(value)) {
+      throw new Error(`Enter a valid ID for ${field.label}.`)
+    }
     return { field: field.value, op: condition.op, value }
   })
 }

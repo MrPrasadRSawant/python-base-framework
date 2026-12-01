@@ -4,9 +4,15 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 Outcome = Literal["succeeded", "failed"]
+
+
+class RequestListSummary(BaseModel):
+    """Totals across all requests matching a search."""
+
+    average_duration_ms: float = Field(description="0 when nothing matches")
 
 
 class FailureReason(BaseModel):

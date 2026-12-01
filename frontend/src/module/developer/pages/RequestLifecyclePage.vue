@@ -351,7 +351,7 @@ const averageDuration = ref(0)
 function onLoaded(data) {
   rows.value = data.records
   totalCount.value = data.metadata.total_count ?? data.records.length
-  averageDuration.value = data.metadata.average_duration_ms ?? 0
+  averageDuration.value = data.metadata.summary?.average_duration_ms ?? 0
 }
 async function copyRequestId(requestId) {
   try {

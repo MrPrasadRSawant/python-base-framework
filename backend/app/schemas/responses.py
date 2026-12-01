@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from app.schemas.search import SortDirection
 
 T = TypeVar("T")
+S = TypeVar("S")
 
 
 class ResponseMetadata(BaseModel):
@@ -35,15 +36,19 @@ class ListMetadata(ResponseMetadata):
     total_count: int | None = Field(
         description="Total matching records (null when include_total=false)"
     )
-    average_duration_ms: float | None = Field(
-        None, description="Average request duration across all matching records, when available"
-    )
     has_more: bool = Field(description="True if more records exist after this page")
     next_offset: int | None = Field(description="Offset for the next page, null on the last")
     previous_offset: int | None = Field(
         description="Offset of the previous page, null on the first"
     )
     sort: list[AppliedSort] = Field(description="Ordering actually applied, tie-breaker included")
+
+
+class SummaryListMetadata(ListMetadata, Generic[S]):
+    summary: S | None = Field(
+        None,
+        description="Totals across all matching records (null when include_total=false)",
+    )
 
 
 class RecordResponse(BaseModel, Generic[T]):
@@ -53,4 +58,11 @@ class RecordResponse(BaseModel, Generic[T]):
 
 class ListResponse(BaseModel, Generic[T]):
     metadata: ListMetadata
+    records: list[T]
+
+
+class SummaryListResponse(BaseModel, Generic[T, S]):
+    """A list with resource-specific totals in ``metadata.summary``."""
+
+    metadata: SummaryListMetadata[S]
     records: list[T]
