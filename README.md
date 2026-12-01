@@ -423,6 +423,7 @@ List metadata:
 | `has_more` | more records after this page (accurate even without a total) |
 | `next_offset` / `previous_offset` | ready-to-use offsets, `null` at either end |
 | `sort` | ordering actually applied, including the `id` tie-breaker |
+| `summary` | only on endpoints declaring `SummaryListResponse`: totals over all matching records, `null` when `include_total=false` |
 
 `/health` stays a plain object, because load balancers and probes expect that.
 

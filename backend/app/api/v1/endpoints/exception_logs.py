@@ -14,8 +14,8 @@ from app.api.responses import error_responses, list_response, record_response
 from app.core.config import settings
 from app.core.exceptions import NotFoundError
 from app.db.session import get_db
-from app.schemas.exception_log import ExceptionLogResponse
-from app.schemas.responses import ListResponse, RecordResponse
+from app.schemas.exception_log import ExceptionLogResponse, ExceptionLogSummary
+from app.schemas.responses import ListResponse, RecordResponse, SummaryListResponse
 from app.schemas.search import SearchRequest
 from app.services.exception_log import ExceptionLogService
 
@@ -39,7 +39,9 @@ async def list_exception_logs(
 
 
 @router.post(
-    "/search", summary="Search exception logs", response_model=ListResponse[ExceptionLogResponse]
+    "/search",
+    summary="Search exception logs",
+    response_model=SummaryListResponse[ExceptionLogResponse, ExceptionLogSummary],
 )
 async def search_exception_logs(payload: SearchRequest, db: AsyncSession = Depends(get_db)):
     """**Access:** Permission `exception_logs:read`.
@@ -50,10 +52,17 @@ async def search_exception_logs(payload: SearchRequest, db: AsyncSession = Depen
     | `sort` | `occurred_on`, `created_on`, `status_code`, `error_code`, `exception_type` (default: `occurred_on` desc) |
     | `search` (text) | `message`, `path`, `exception_type`, `error_code` |
 
+    `metadata.summary` holds server error, client error and distinct exception-type
+    counts across all matching records (null when `include_total` is false).
+
     Example, server errors only:
     `{"filters": [{"field": "status_code", "op": "gte", "value": 500}]}`
     """
-    return list_response(await ExceptionLogService(db).search(payload))
+    service = ExceptionLogService(db)
+    result = await service.search(payload)
+    if payload.include_total:
+        result.summary = await service.summarize(payload)
+    return list_response(result)
 
 
 @router.get(

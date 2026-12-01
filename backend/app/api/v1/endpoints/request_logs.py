@@ -15,8 +15,8 @@ from app.core.config import settings
 from app.core.exceptions import NotFoundError
 from app.db.session import get_db
 from app.schemas.request_log import RequestLogResponse
-from app.schemas.request_report import RequestReport, RequestReportSummary
-from app.schemas.responses import ListResponse, RecordResponse
+from app.schemas.request_report import RequestListSummary, RequestReport, RequestReportSummary
+from app.schemas.responses import ListResponse, RecordResponse, SummaryListResponse
 from app.schemas.search import SearchRequest
 from app.services.request_log import RequestLogService
 from app.services.request_report import RequestReportService
@@ -80,14 +80,15 @@ async def get_request_log(request_id: uuid.UUID, db: AsyncSession = Depends(get_
 @router.post(
     "/report",
     summary="Report: requests with outcome",
-    response_model=ListResponse[RequestReportSummary],
+    response_model=SummaryListResponse[RequestReportSummary, RequestListSummary],
 )
 async def report_requests(payload: SearchRequest, db: AsyncSession = Depends(get_db)):
     """**Access:** Permission `request_logs:read`.
 
     Requests with their outcome (`success` / `failed`), failure reason (from the
     exception log) and slowest service call. Same filters, sort and paging as
-    `POST /requests/search`. Example, failures only:
+    `POST /requests/search`. `metadata.summary` holds the average duration of all
+    matching requests (null when `include_total` is false). Example, failures only:
     `{"filters": [{"field": "status_code", "op": "gte", "value": 400}]}`
     """
     return list_response(await RequestReportService(db).list_reports(payload))

@@ -16,6 +16,7 @@ from app.db.search import SearchResult
 from app.models import ExceptionLog, RequestLog, ServiceCallLog
 from app.schemas.request_report import (
     FailureReason,
+    RequestListSummary,
     RequestReport,
     RequestReportSummary,
     ServiceStep,
@@ -180,7 +181,7 @@ class RequestReportService:
             average = await self.db.scalar(
                 select(func.avg(matching_requests.c.duration_ms)).select_from(matching_requests)
             )
-            result.average_duration_ms = float(average) if average is not None else 0.0
+            result.summary = RequestListSummary(average_duration_ms=average or 0.0)
         ids = [r.id for r in result.records]
         calls_by, exceptions_by = await self._related(ids) if ids else ({}, {})
         result.records = [

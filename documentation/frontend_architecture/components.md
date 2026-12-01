@@ -6,7 +6,7 @@ Shared, business-free building blocks. Styled only with tokens.
 |---|---|---|
 | `BrandLogo` | Shared product mark and name | `compact`, `inverse` |
 | `AppPageHeader` | Title bar of every page | `title`, `subtitle`, `breadcrumbs`; slot `actions` |
-| `AppTable` | Server-side table for any resource with `/search` | `resource`, `columns`, `filters`, `searchable`, `sortBy`, `descending`, `pageSize`; `@row-click`; `reload()`; all `q-table` slots |
+| `AppTable` | Server-side table for any resource with `/search` | `resource`, `columns`, `filters`, `searchable`, `sortBy`, `descending`, `pageSize`, `fixedLayout`; `@row-click`; `reload()`; all `q-table` slots |
 | `AppFormDialog` | Create / edit forms | `v-model`, `title`, `loading`, `error`, `submitLabel`, `width`; `@submit` (after field rules pass) |
 | `AppConfirmDialog` | Yes/no confirmation | `v-model`, `title`, `message`, `confirmLabel`, `danger`, `loading`; `@confirm` |
 | `AppStatusChip` | Status badge | `status`: `active` `disabled` `system` `success` `failed` `warning` `expired`; `label` |

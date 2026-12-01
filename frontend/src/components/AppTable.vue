@@ -38,7 +38,7 @@
       :row-key="rowKey"
       :loading="loading"
       :rows-per-page-options="[10, 20, 50, 100]"
-      :class="['app-table__table', tableClass]"
+      :class="['app-table__table', tableClass, { 'app-table__table--fixed': fixedLayout }]"
       @request="onRequest"
       @row-click="(evt, row) => emit('row-click', row)"
     >
@@ -78,6 +78,7 @@ const props = defineProps({
   resource: { type: Object, required: true }, // createResource(...) or {search(body)}
   columns: { type: Array, required: true },
   tableClass: { type: String, default: '' },
+  fixedLayout: { type: Boolean, default: false }, // column widths from `style`, text ellipsized
   rowKey: { type: String, default: 'id' },
   filters: { type: Array, default: () => [] }, // SearchRequest filters, always applied
   searchable: { type: Boolean, default: true },
@@ -181,6 +182,19 @@ defineExpose({ reload })
     background: var(--app-surface-muted);
     color: var(--app-text-muted);
     font-weight: 600;
+  }
+}
+.app-table__table--fixed {
+  :deep(.q-table) {
+    width: 100%;
+    min-width: 800px;
+    table-layout: fixed;
+  }
+
+  :deep(tbody td) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 </style>
